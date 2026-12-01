@@ -530,11 +530,29 @@ export default function Player(props: { behind: boolean }) {
       if (document.hasFocus()) return go();
       window.addEventListener("focus", go, { once: true });
     };
+    /**
+     * Back after a short while away: the video's element is taken out and put straight back,
+     * so WebKit makes its picture layer anew; it keeps what's loaded and plays on. While the
+     * window was out of view WebKit can drop that layer and not make it again (black, with
+     * sound; WebKit bug 220833), now and then even after half a minute.
+     */
+    const rebuildPicture = () => {
+      if (!video?.parentNode || !stream() || videoError() || video.readyState < 2) return;
+      const playing = !video.paused;
+      uiLog("player: making the picture again (back after a short while away)");
+      if (playing) together.expectOwnPausePlay();
+      const parent = video.parentNode;
+      const next = video.nextSibling;
+      parent.removeChild(video);
+      parent.insertBefore(video, next);
+      if (playing) void video.play().catch(() => {});
+    };
     const onVisibility = () => {
       if (document.hidden) return void (hiddenSince = Date.now());
       const away = hiddenSince ? Date.now() - hiddenSince : 0;
       hiddenSince = 0;
       if (away >= 60_000) whenOnScreen(() => reloadVideo("back after a while away"));
+      else if (away >= 5_000) whenOnScreen(rebuildPicture);
     };
     document.addEventListener("visibilitychange", onVisibility);
     onCleanup(() => document.removeEventListener("visibilitychange", onVisibility));

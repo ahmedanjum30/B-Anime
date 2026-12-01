@@ -1010,5 +1010,9 @@ export function syncPlayer(opts: {
     ),
   );
 
-  return { attach, startNow, mayMoveTimeline };
+  /** The player is about to pause and play the video itself (not the viewer): the room isn't told. */
+  const expectOwnPausePlay = () => {
+    expect.pause = expect.play = performance.now() + EXPECT_MS;
+  };
+  return { attach, startNow, mayMoveTimeline, expectOwnPausePlay };
 }

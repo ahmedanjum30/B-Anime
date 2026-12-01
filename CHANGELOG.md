@@ -15,6 +15,11 @@ one line each, written for users (see CLAUDE.md).
 
 ## [Unreleased]
 
+## [0.5.4] - 2026-12-01
+
+### Fixed
+- On the Mac, the picture no longer goes black now and then after a short switch to another app.
+
 ## [0.5.3] - 2026-12-01
 
 ### Fixed
