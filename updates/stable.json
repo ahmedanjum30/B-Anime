@@ -1,0 +1,20 @@
+{
+  "version": "0.5.4",
+  "notes": "## What's new in 0.5.4\n\n### Fixed\n- On the Mac, the picture no longer goes black now and then after a short switch to another app.\n\n\n## Install\n\n**Windows:** download **B-Anime-Setup-0.5.4.exe** below and run it. It installs for your user only, without admin rights. Already have B-Anime? It updates itself.\n\n> **Windows says \"Windows protected your PC\"?** Click **More info**, then **Run anyway**. B-Anime isn't code-signed yet, so Windows doesn't know the publisher. The installer is the one built by this repository's release workflow; you can check it against `SHA256SUMS.txt`.\n\n**Android:** download **B-Anime-0.5.4-arm64.apk** below (arm64, for most phones). The first time, your phone asks you to allow installing from this source. Installed copies update themselves.\n\n**Mac (Apple Silicon):** `brew install --cask ahmedanjum30/tap/b-anime`. Or download **B-Anime-0.5.4-macos.zip** below, unzip it and drag the app to Applications; the first time, right-click it and choose **Open**. Installed copies update themselves.\n",
+  "publishedAt": "2026-12-01T15:52:56Z",
+  "pageUrl": "https://github.com/ahmedanjum30/B-Anime/releases/tag/v0.5.4",
+  "files": {
+    "B-Anime-0.5.4-arm64.apk": {
+      "url": "https://github.com/ahmedanjum30/B-Anime/releases/download/v0.5.4/B-Anime-0.5.4-arm64.apk",
+      "sha256": "361023d461d19faf174957729baf30ef2721ccddc7ce815f7b296c3770d4905e"
+    },
+    "B-Anime-0.5.4-macos.zip": {
+      "url": "https://github.com/ahmedanjum30/B-Anime/releases/download/v0.5.4/B-Anime-0.5.4-macos.zip",
+      "sha256": "5c2e9a43913cd031b9d477b8ede2137b2e1c27017550199716e2d292bf7cd74a"
+    },
+    "B-Anime-Setup-0.5.4.exe": {
+      "url": "https://github.com/ahmedanjum30/B-Anime/releases/download/v0.5.4/B-Anime-Setup-0.5.4.exe",
+      "sha256": "6d7d7cd67f64be04f33a442a530735c05fc3f841b7f80aee6860f0e76e928ea5"
+    }
+  }
+}
