@@ -745,6 +745,25 @@ pub fn run() {
                 let _ = window.maximize();
             }
 
+            // Mac: WebKit hides a video's picture while the window is covered, on another Space
+            // or behind a full-screen app (its "window occlusion detection"), and the picture
+            // sometimes stayed black after coming back, with the sound playing. Off, the video is
+            // drawn as on any visible window. A private WKWebView setting (WebKit bug 331092);
+            // asked for only when this macOS has it.
+            #[cfg(target_os = "macos")]
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.with_webview(|webview| unsafe {
+                    use objc2::runtime::{AnyObject, Bool};
+                    use objc2::{msg_send, sel};
+                    let Some(view) = (webview.inner() as *mut AnyObject).as_ref() else { return };
+                    let has: Bool = msg_send![view, respondsToSelector: sel!(_setWindowOcclusionDetectionEnabled:)];
+                    if has.as_bool() {
+                        let _: () = msg_send![view, _setWindowOcclusionDetectionEnabled: Bool::NO];
+                        tracing::info!("web view: window occlusion detection off");
+                    }
+                });
+            }
+
             // Installed extensions update themselves at launch (alongside the sync below).
             let ext_handle = app.handle().clone();
             tauri::async_runtime::spawn(async move { auto_update_extensions(&ext_handle).await });

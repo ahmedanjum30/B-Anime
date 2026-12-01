@@ -15,6 +15,12 @@ one line each, written for users (see CLAUDE.md).
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-01
+
+### Fixed
+- On the Mac, videos show their picture again instead of staying black.
+- On the Mac, videos keep their picture while B-Anime is behind other apps, on another desktop or in full screen.
+
 ## [0.5.1] - 2026-11-27
 
 ### Added

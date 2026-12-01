@@ -33,5 +33,10 @@ tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 jni = "0.21"
 ndk-context = "0.1"
 
+# Mac: one call into the web view (WKWebView) Tauri doesn't offer, in lib.rs. Already in the build
+# through Tauri.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+
 [target.'cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))'.dependencies]
 tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }

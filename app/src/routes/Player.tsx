@@ -538,29 +538,6 @@ export default function Player(props: { behind: boolean }) {
     };
     document.addEventListener("visibilitychange", onVisibility);
     onCleanup(() => document.removeEventListener("visibilitychange", onVisibility));
-
-    // Watchdog: playing (time moving) but no new picture for 2 s means WebKit lost the video's
-    // picture (black, with sound): load it again from here.
-    type FrameVideo = HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => number };
-    let lastFrame = performance.now();
-    let watchedAt = 0;
-    const onFrame = () => {
-      lastFrame = performance.now();
-      (video as FrameVideo).requestVideoFrameCallback?.(onFrame);
-    };
-    onMount(() => {
-      const v = video as FrameVideo;
-      if (!v.requestVideoFrameCallback) return;
-      v.requestVideoFrameCallback(onFrame);
-      v.addEventListener("loadeddata", () => v.requestVideoFrameCallback?.(onFrame));
-      const check = window.setInterval(() => {
-        const t = v.currentTime;
-        const moving = !v.paused && !v.seeking && v.readyState >= 3 && t - watchedAt > 0.5;
-        watchedAt = t;
-        if (!document.hidden && moving && performance.now() - lastFrame > 2000) reloadVideo("no picture while playing");
-      }, 1000);
-      onCleanup(() => clearInterval(check));
-    });
   }
   createEffect(
     on([stream, sourceIndex, reattach], async ([s, idx]) => {
