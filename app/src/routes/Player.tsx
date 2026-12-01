@@ -653,6 +653,7 @@ export default function Player(props: { behind: boolean }) {
         instance.loadSource(src.url);
         instance.attachMedia(video);
       } else {
+        if (reload) rememberSubtitle();
         video.src = (keepLevel >= 0 && nativeLevelUrls[keepLevel]) || src.url;
         if (src.kind === "hls" && !reload) void loadNativeLevels(src.url, s, idx);
       }
@@ -765,6 +766,8 @@ export default function Player(props: { behind: boolean }) {
       };
     }
     applyOffset();
+    // The list changed (tracks made anew): what's on screen follows the tracks there are now.
+    updateTextCues();
     if (repick) {
       const want = repick;
       const again = list.findIndex((t) => t.label === want.label && t.language === want.language && trackElement(t)?.readyState !== 3);
@@ -812,6 +815,16 @@ export default function Player(props: { behind: boolean }) {
   const [subErrors, setSubErrors] = createSignal(0);
   /** The track to pick again once its new <track> is in (it was showing when it was retried). */
   let repick: { label: string; language: string } | null = null;
+  /**
+   * Before the video is loaded again in place (the Mac: back from a while away, or a quality
+   * picked): WebKit makes the stream's own subtitle tracks anew, all off, so the one showing is
+   * picked again once they're in (refreshTracks), and its last line doesn't stay up meanwhile.
+   */
+  const rememberSubtitle = () => {
+    const t = tracks()[activeTrack()];
+    if (t) repick = { label: t.label, language: t.language };
+    setTextCues({ top: [], bottom: [] });
+  };
   const subKept = new Map<string, { s: Stream["subtitles"][number]; key: string }>();
   const subElements = createMemo(() =>
     (stream()?.subtitles ?? []).map((s) => {
@@ -1264,6 +1277,7 @@ export default function Player(props: { behind: boolean }) {
       switchedAt = video.currentTime > 1 ? video.currentTime : null;
       reattachPaused = video.paused;
       setWaiting(true);
+      rememberSubtitle();
       video.src = i === -1 ? nativeMaster : nativeLevelUrls[i];
     }
     setLevel(i);
@@ -2242,7 +2256,8 @@ export default function Player(props: { behind: boolean }) {
  * quality's playlist alone would play without sound).
  */
 function playlistLevels(text: string, base: string): { height: number; bitrate: number; url: string }[] | null {
-  if (/#EXT-X-MEDIA:[^\n]*TYPE=AUDIO[^\n]*URI=/.test(text)) return null;
+  // Audio or subtitles in their own playlists: one quality's playlist alone plays without them.
+  if (/#EXT-X-MEDIA:[^\n]*TYPE=(AUDIO|SUBTITLES)[^\n]*URI=/.test(text)) return null;
   const lines = text.split(/\r?\n/);
   const byHeight = new Map<number, { height: number; bitrate: number; url: string }>();
   lines.forEach((line, i) => {

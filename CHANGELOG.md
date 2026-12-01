@@ -15,6 +15,12 @@ one line each, written for users (see CLAUDE.md).
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-01
+
+### Fixed
+- On the Mac, subtitles keep up after you come back to B-Anime instead of staying stuck on one line.
+- On the Mac, the quality menu is left out for videos where picking a quality would lose the subtitles.
+
 ## [0.5.2] - 2026-12-01
 
 ### Fixed
