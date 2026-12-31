@@ -1,0 +1,20 @@
+{
+  "version": "0.5.5",
+  "notes": "## What's new in 0.5.5\n\n### Fixed\n- Dub plays in English on sources whose videos carry both languages, instead of starting in Japanese.\n\n\n## Install\n\n**Windows:** download **B-Anime-Setup-0.5.5.exe** below and run it. It installs for your user only, without admin rights. Already have B-Anime? It updates itself.\n\n> **Windows says \"Windows protected your PC\"?** Click **More info**, then **Run anyway**. B-Anime isn't code-signed yet, so Windows doesn't know the publisher. The installer is the one built by this repository's release workflow; you can check it against `SHA256SUMS.txt`.\n\n**Android:** download **B-Anime-0.5.5-arm64.apk** below (arm64, for most phones). The first time, your phone asks you to allow installing from this source. Installed copies update themselves.\n\n**Mac (Apple Silicon):** `brew install --cask ahmedanjum30/tap/b-anime`. Or download **B-Anime-0.5.5-macos.zip** below, unzip it and drag the app to Applications; the first time, right-click it and choose **Open**. Installed copies update themselves.\n",
+  "publishedAt": "2026-12-31T21:55:16Z",
+  "pageUrl": "https://github.com/ahmedanjum30/B-Anime/releases/tag/v0.5.5",
+  "files": {
+    "B-Anime-0.5.5-arm64.apk": {
+      "url": "https://github.com/ahmedanjum30/B-Anime/releases/download/v0.5.5/B-Anime-0.5.5-arm64.apk",
+      "sha256": "6b462044e02019aa25566b8da75c4997a1648d1f695a7420c149b18d55949b2b"
+    },
+    "B-Anime-0.5.5-macos.zip": {
+      "url": "https://github.com/ahmedanjum30/B-Anime/releases/download/v0.5.5/B-Anime-0.5.5-macos.zip",
+      "sha256": "65852ee46ca84e502b2840e4f47909d3e75ab25a109fd453fabd5f528590ad49"
+    },
+    "B-Anime-Setup-0.5.5.exe": {
+      "url": "https://github.com/ahmedanjum30/B-Anime/releases/download/v0.5.5/B-Anime-Setup-0.5.5.exe",
+      "sha256": "667165fcc0b9b5ed21611e5baa978cdf4b578873f54e959df52edff4e65dff1a"
+    }
+  }
+}
