@@ -78,8 +78,9 @@ class Provider {
 
   // The episode in its own language and in the other one, so the player's Audio menu can switch.
   // Sub and dub share the episode id ("show-slug?ep=123"); only `category` changes. When a show has
-  // no dub (or no sub), the API answers with the other language's link instead, so a second
-  // language whose link is the same as the first one's is left out.
+  // no dub, the API answers category=dub with the sub's link (same URL), so that "dub" is really
+  // Japanese audio. A dub is only kept when its link differs from the sub's; otherwise the stream is
+  // returned once, labelled sub, even when the episode was opened as dub.
   async sources(episodeId) {
     const s = String(episodeId);
     const bar = s.indexOf("|");
@@ -98,12 +99,19 @@ class Provider {
 
     const [mine, theirs] = await Promise.allSettled([stream(category), stream(other)]);
     if (mine.status === "rejected" && theirs.status === "rejected") throw mine.reason;
-    const own = mine.status === "fulfilled" ? (mine.value.sources || []).map((x) => x.url) : [];
+    const sub = category === "sub" ? mine : theirs;
+    const dub = category === "dub" ? mine : theirs;
+    const links = (r) => (r.status === "fulfilled" ? (r.value.sources || []).map((x) => x.url) : []);
+    const subLinks = links(sub);
+    const realDub = links(dub).some((u) => !subLinks.includes(u));
+
+    // The episode's own language first (when it's real), then the other one.
     const answers = [];
-    if (mine.status === "fulfilled") answers.push([category, mine.value]);
-    if (theirs.status === "fulfilled" && (theirs.value.sources || []).some((x) => !own.includes(x.url))) {
-      answers.push([other, theirs.value]);
-    }
+    const add = (cat, r) => { if (links(r).length) answers.push([cat, r.value]); };
+    if (category === "dub" && realDub) add("dub", dub);
+    add("sub", sub);
+    if (category === "sub" && realDub) add("dub", dub);
+    if (!answers.length) throw new Error("No video found for this episode");
 
     const subtitles = [];
     for (const [, json] of answers) {

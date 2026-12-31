@@ -70,16 +70,20 @@ class Provider {
         "Referer": animeReferer,
       },
     });
-    const html = await res.text();
+    // The page has decoy players inside HTML comments, placed before the real one, including a
+    // commented-out <video id='vid'> whose source ends in "&bot": a ~15 s placeholder clip that is
+    // the same for every episode. Drop all comments before looking for the player.
+    const html = (await res.text()).replace(/<!--[\s\S]*?-->/g, "");
 
-    // Only inspect the actual player element. The page may contain a
-    // commented-out <source> near the title that points to a stale/wrong MP4.
+    // Only inspect the actual player element.
     let videoUrl = null;
     const playerMatch = html.match(/<video\b(?=[^>]*\bid\s*=\s*["']vid["'])[^>]*>([\s\S]*?)<\/video\s*>/i);
     if (playerMatch) {
       const sourceRegex = /<source\b[^>]*\bsrc\s*=\s*(["'])(.*?)\1[^>]*>/gi;
       let sourceMatch;
       while ((sourceMatch = sourceRegex.exec(playerMatch[1])) !== null) {
+        // "&bot" is the placeholder clip; "&error" / "&error2" are the player's backup links.
+        if (/&(?:amp;)?(?:bot|error\d*)(?:&|$)/i.test(sourceMatch[2])) continue;
         if (/\.mp4(?:[?#]|$)/i.test(sourceMatch[2])) {
           videoUrl = sourceMatch[2].replace(/&amp;/gi, "&");
           break;
