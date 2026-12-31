@@ -15,6 +15,11 @@ one line each, written for users (see CLAUDE.md).
 
 ## [Unreleased]
 
+## [0.5.5] - 2027-01-01
+
+### Fixed
+- Dub plays in English on sources whose videos carry both languages, instead of starting in Japanese.
+
 ## [0.5.4] - 2026-12-01
 
 ### Fixed
