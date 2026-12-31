@@ -218,9 +218,13 @@ export default function Player(props: { behind: boolean }) {
     const text = q.toLowerCase();
     return episodeChoices().filter((e) => e.title?.toLowerCase().includes(text));
   });
-  /** Sub or Dub for the next episode: the language playing now when the source names it (it may
+  /** Sub or Dub for the next episode: the Japanese or English track playing now when the stream
+   *  carries several (one link for sub and dub), else the language of the source playing (it may
    *  have been switched in the Audio menu), else what this episode was opened with. */
   const nextDub = () => {
+    const track = audioTracks().length > 1 ? audioTracks()[audioTrack()] : undefined;
+    if (track && langMatches(track.lang, track.name, "en")) return true;
+    if (track && langMatches(track.lang, track.name, "ja")) return false;
     const playing = stream()?.sources[sourceIndex()]?.audio;
     return playing === "en" ? true : playing === "ja" ? false : dubParam();
   };
@@ -945,13 +949,27 @@ export default function Player(props: { behind: boolean }) {
     if (i >= 0) all.forEach((t, j) => (t.enabled = j === i));
     setAudioTrack(all.findIndex((t) => t.enabled));
   };
-  /** The track this show was last listened in, else the one in the preferred language (-1: none). */
+  /**
+   * The track to start on (-1: leave the stream's default). Some sources have one stream for sub
+   * and dub, with Japanese and English as tracks inside it; there the Sub or Dub this episode was
+   * opened with picks the track. Order: the track this show was last listened in (unless it's the
+   * other one of Japanese / English than the episode was opened with), then the opened language,
+   * then the preferred language.
+   */
   const preferredAudio = (list: { name: string; lang: string }[]) => {
+    const find = (code: string) => list.findIndex((t) => langMatches(t.lang, t.name, code));
+    const opened = local() ? null : dubParam() ? "en" : "ja";
+    const openedAt = opened ? find(opened) : -1;
     const saved = recallAudio(mediaId());
     const mine = saved ? list.findIndex((t) => audioId(t) === saved) : -1;
-    if (mine >= 0) return mine;
+    if (mine >= 0) {
+      const t = list[mine];
+      const otherOne = langMatches(t.lang, t.name, opened === "en" ? "ja" : "en");
+      if (openedAt < 0 || !otherOne) return mine;
+    }
+    if (openedAt >= 0) return openedAt;
     const want = prefs()?.audio;
-    return want ? list.findIndex((t) => langMatches(t.lang, t.name, want)) : -1;
+    return want ? find(want) : -1;
   };
 
   const chooseAudio = (i: number) => {

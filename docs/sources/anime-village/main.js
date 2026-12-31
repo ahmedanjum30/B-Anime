@@ -38,6 +38,18 @@ async function getJSON(url) {
   return body;
 }
 
+// Does this master playlist carry an English audio track (#EXT-X-MEDIA:TYPE=AUDIO,LANGUAGE="en")?
+async function hasEnglishAudio(url, headers) {
+  try {
+    const res = await fetch(url, { headers });
+    if (!res.ok) return false;
+    const text = await res.text();
+    return text.split(/\r?\n/).some((l) => l.startsWith("#EXT-X-MEDIA:") && /TYPE=AUDIO/.test(l) && /LANGUAGE="en|NAME="English/i.test(l));
+  } catch {
+    return false;
+  }
+}
+
 class Provider {
   async search(q) {
     const params = new URLSearchParams({ search: q.query, page: "1", perPage: "15" });
@@ -77,10 +89,12 @@ class Provider {
   }
 
   // The episode in its own language and in the other one, so the player's Audio menu can switch.
-  // Sub and dub share the episode id ("show-slug?ep=123"); only `category` changes. When a show has
-  // no dub, the API answers category=dub with the sub's link (same URL), so that "dub" is really
-  // Japanese audio. A dub is only kept when its link differs from the sub's; otherwise the stream is
-  // returned once, labelled sub, even when the episode was opened as dub.
+  // Sub and dub share the episode id ("show-slug?ep=123"); only `category` changes.
+  // category=dub can answer with the same link as the sub. Two cases:
+  //  - Newer shows have one stream with every audio language as a track inside (Japanese default,
+  //    English, ...). Then the dub is real: opened as dub, that stream is returned as the dub and
+  //    the player starts on its English track.
+  //  - Shows without a dub: the master has no English track, so only the sub is returned.
   async sources(episodeId) {
     const s = String(episodeId);
     const bar = s.indexOf("|");
@@ -105,12 +119,18 @@ class Provider {
     const subLinks = links(sub);
     const realDub = links(dub).some((u) => !subLinks.includes(u));
 
-    // The episode's own language first (when it's real), then the other one.
+    // The episode's own language first, then the other one.
     const answers = [];
     const add = (cat, r) => { if (links(r).length) answers.push([cat, r.value]); };
-    if (category === "dub" && realDub) add("dub", dub);
-    add("sub", sub);
-    if (category === "sub" && realDub) add("dub", dub);
+    if (realDub) {
+      if (category === "dub") add("dub", dub);
+      add("sub", sub);
+      if (category === "sub") add("dub", dub);
+    } else if (category === "dub" && subLinks.length && (await hasEnglishAudio(subLinks[0], { ...sub.value.headers, ...HEADERS }))) {
+      add("dub", sub);
+    } else {
+      add("sub", sub);
+    }
     if (!answers.length) throw new Error("No video found for this episode");
 
     const subtitles = [];
